@@ -69,3 +69,8 @@ This repository contains a sanitized workflow export. Users must configure their
 AI Automation & Workflow Developer
 
 GitHub: https://github.com/chaity59
+
+
+## Workflow Screenshot
+
+![Telegram Script Writer Workflow](workflow.png)
