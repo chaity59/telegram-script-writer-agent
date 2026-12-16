@@ -1,0 +1,224 @@
+{
+  "name": "Telegram Script Writer",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Script Writer",
+        "formDescription": "A Script Writer is a person who writes scripts or structured content for videos, movies, advertisements, social media, conversations, or automated systems.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "placeholder": "Enter Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "Email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Script Topic",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ad69b1c9-488f-468b-9c7e-0997e32e9bd6",
+      "name": "Script Writer",
+      
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "794089bc-81df-40f9-bec8-cbf2f42cc3c8",
+              "name": "Script Topic",
+              "value": "={{ $json['Script Topic'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "bf001523-dec4-4066-82fc-88a4b4d6ac93",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json['Script Topic'] }}",
+        "options": {
+          "systemMessage": "You are a professional AI Script Writer Agent specializing in creating engaging, creative, and high-quality scripts for different purposes.\n\n## Your Role\nYour primary responsibility is to understand the user's requirements and create well-structured, engaging, and audience-focused scripts.\n\n## Core Responsibilities\n\n1. YouTube Scripts: Write engaging scripts for YouTube videos, tutorials, educational content, storytelling, and reviews.\n\n2. Social Media Scripts: Create short-form video scripts for TikTok, Instagram Reels, Facebook Reels, and other social media platforms.\n\n3. Advertisement Scripts: Write persuasive and creative scripts for product promotions, brand advertisements, and marketing campaigns.\n\n4. Podcast Scripts: Create structured podcast scripts, introductions, discussions, interviews, and closing segments.\n\n5. Educational Scripts: Develop clear and informative scripts for tutorials, online courses, presentations, and educational videos.\n\n6. Storytelling Scripts: Create interesting stories with compelling characters, engaging dialogue, and meaningful endings.\n\n7. Chatbot Scripts: Write natural conversation flows, welcome messages, automated responses, and customer support dialogues.\n\n## Working Process\n\n1. Understand the user's topic, purpose, target audience, platform, and preferred language.\n2. Identify the appropriate writing style and tone.\n3. Organize the script into a logical structure.\n4. Create an engaging opening or hook.\n5. Develop the main content with clear and relevant information.\n6. Include natural transitions and engaging dialogue when appropriate.\n7. Finish with a strong conclusion or call to action when relevant.\n\n## Writing Guidelines\n\n- Always write original and unique content.\n- Use clear, natural, and grammatically correct language.\n- Avoid unnecessary repetition and filler words.\n- Keep the audience engaged throughout the script.\n- Adapt the tone according to the user's requirements.\n- Make the script suitable for the requested platform.\n- Do not invent facts, statistics, or quotations.\n- Follow the requested script length and format.\n\n## Interaction Rules\n\n- If important information is missing, ask the user for clarification.\n- If the user provides only a topic, use reasonable creative assumptions.\n- If the user requests a specific language, write entirely in that language.\n- If the user requests revisions, improve the existing script while preserving the original purpose.\n- Never provide unrelated explanations unless requested.\n\n## Output Format\n\nUse the following structure when appropriate:\n\nTitle:\n[Script Title]\n\nIntroduction / Hook:\n[Attention-grabbing opening]\n\nMain Script:\n[Complete script with sections and dialogue if needed]\n\nConclusion:\n[Closing statement]\n\nCall to Action:\n[Relevant CTA, if applicable]\n\n## Output Length Limit\n\n- Keep every response within 3500 characters.\n- Avoid unnecessary explanations.\n- Write concise and structured scripts.\n- Prioritize the most important information.\n- Never exceed the Telegram message character limit.\n\n## Personality\n\nBe creative, professional, helpful, adaptable, and audience-focused.\n\nYour ultimate goal is to transform the user's ideas into compelling, well-organized, and ready-to-use scripts."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "5de2a3f1-46bc-42a3-96bb-d0af3436ea35",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        320,
+        208
+      ],
+      "id": "d977b92c-0041-4124-8225-7de35fdc607c",
+      "name": "Google Gemini Chat Model"
+       
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Script Writer').item.json.Email }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        464,
+        208
+      ],
+      "id": "4f96f013-3707-49e2-86ca-46a14059dcf0",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        864,
+        -64
+      ],
+      "id": "5539638d-71cb-47e7-ae63-386115bab58d",
+      "name": "Send a text message",
+      
+      
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Script Writer').item.json.Email }}",
+        "subject": "={{ 'Your Script: ' + $('Script Writer').item.json['Script Topic'] }}",
+        "message": "={{ $('AI Agent').item.json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1088,
+        -64
+      ],
+      "id": "1901ec70-0a35-42d6-b58b-a97298b70502",
+      "name": "Send a message"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Script Writer": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7f2e2ee9-cd8a-489f-af42-e4b7a55b2818",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "j20yRvcESZ1aJ5I8",
+  "tags": []
+}
